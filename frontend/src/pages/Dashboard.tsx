@@ -8,6 +8,14 @@ import ExtractModal from '../components/ExtractModal';
 import { Invoice } from '../types/invoice';
 import { uploadPdf, extractData, saveInvoice } from '../services/api';
 
+// Helper function to get API URL
+const getApiUrl = (): string => {
+  if (typeof import.meta !== 'undefined' && import.meta.env) {
+    return import.meta.env.VITE_API_URL || 'http://localhost:5000';
+  }
+  return process.env.VITE_API_URL || 'http://localhost:5000';
+};
+
 const Dashboard: React.FC = () => {
   const [uploadedFile, setUploadedFile] = useState<{ fileId: string; fileName: string; fileUrl: string } | null>(null);
   const [invoice, setInvoice] = useState<Invoice | null>(null);
@@ -34,7 +42,8 @@ const Dashboard: React.FC = () => {
       formData.append('pdf', file);
 
       const response = await uploadPdf(formData);
-      const fileUrl = `${import.meta.env.VITE_API_URL}/api/upload/${response.fileId}`;
+      const apiUrl = getApiUrl();
+      const fileUrl = `${apiUrl}/api/upload/${response.fileId}`;
       
       setUploadedFile({
         fileId: response.fileId,
@@ -138,6 +147,13 @@ const Dashboard: React.FC = () => {
                 disabled={loading}
               />
             </label>
+
+            {loading && (
+              <div className="mt-4 flex items-center justify-center gap-2 text-gray-400">
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-500"></div>
+                Uploading...
+              </div>
+            )}
           </div>
         </motion.div>
       )}
